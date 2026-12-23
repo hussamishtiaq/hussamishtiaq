@@ -1,29 +1,33 @@
 <!-- Images are rebuilt every day by .github/workflows/profile-assets.yml and published to the "output" branch -->
 
-<img width="100%" alt="Wave banner" src="https://capsule-render.vercel.app/api?type=waving&color=0:4a2bff,100:00c2ff&height=140&section=header" />
+<img width="100%" alt="Hussam Ishtiaq, Full-Stack Developer: React, Next.js, NestJS, .NET, POS and desktop apps" src="./assets/banner.svg" />
 
 <h1 align="center">Hussam Ishtiaq · Full-Stack Developer</h1>
 
 <p align="center">
   <a href="https://hussam-ishtiaq-qureshi.vercel.app">
-    <img alt="Full-stack web apps with React and Next.js. APIs with Node.js, NestJS and .NET. Offline-first POS and desktop software." src="https://readme-typing-svg.demolab.com/?lines=Full-stack+web+apps+with+React+and+Next.js;APIs+with+Node.js%2C+NestJS+and+.NET;Offline-first+POS+and+desktop+software;School+management+software+at+NuxusEd&font=Fira+Code&weight=500&size=20&color=4A2BFF&center=true&vCenter=true&width=560&height=45&duration=3500&pause=900" />
+    <img alt="Full-stack web apps with React and Next.js. APIs with Node.js, NestJS and .NET. Offline-first POS and desktop software." src="https://readme-typing-svg.demolab.com/?lines=Full-stack+web+apps+with+React+and+Next.js;APIs+with+Node.js%2C+NestJS+and+.NET;Offline-first+POS+and+desktop+software;School+management+software+at+NuxusEd&font=Fira+Code&weight=500&size=20&color=FF2FD6&center=true&vCenter=true&width=560&height=45&duration=3500&pause=900" />
   </a>
 </p>
 
 <p align="center">
-  <a href="https://hussam-ishtiaq-qureshi.vercel.app"><img alt="Portfolio" src="https://img.shields.io/badge/Portfolio-4a2bff?style=for-the-badge&logo=vercel&logoColor=white" /></a>
+  <a href="https://hussam-ishtiaq-qureshi.vercel.app"><img alt="Portfolio" src="https://img.shields.io/badge/Portfolio-ff2fd6?style=for-the-badge&logo=vercel&logoColor=white" /></a>
   <a href="https://www.linkedin.com/in/hussam-ishtiaq-qureshi"><img alt="LinkedIn" src="https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white" /></a>
   <a href="mailto:hussamishtiaq0@gmail.com"><img alt="Email" src="https://img.shields.io/badge/Email-EA4335?style=for-the-badge&logo=gmail&logoColor=white" /></a>
-  <img alt="Profile views" src="https://komarev.com/ghpvc/?username=hussamishtiaq&label=Profile%20views&color=4a2bff&style=for-the-badge" />
+  <img alt="Profile views" src="https://komarev.com/ghpvc/?username=hussamishtiaq&label=Profile%20views&color=7b2bff&style=for-the-badge" />
 </p>
+
+## 👋 About me
+
+<img align="right" width="210" alt="3D developer character working on a laptop" src="./assets/avatar.svg" />
 
 I'm a **full-stack developer** from Kashmir. I build **web apps, point of sale systems and desktop software** for businesses: React and Next.js on the front end, Node.js, NestJS and .NET behind it, and PostgreSQL or MongoDB underneath.
 
-## 🔭 What I work on
-
-- School management software (NuxusEd) at DOONKHAV Technologies
-- Offline-first desktop apps for shops, clinics and warehouses: Retail ERP and Clinic POS
-- Web platforms with admin panels, from database to deployment
+- 🏫 Building school management software (NuxusEd) at DOONKHAV Technologies
+- 🏪 Offline-first desktop apps for shops, clinics and warehouses: Retail ERP and Clinic POS
+- 🌐 Web platforms with admin panels, from database to deployment
+- 🔐 Into web security: I built a lab of five vulnerabilities, exploited and fixed
+- 📫 Reach me at [hussamishtiaq0@gmail.com](mailto:hussamishtiaq0@gmail.com)
 
 ## 🚀 Selected projects
 
@@ -44,6 +48,10 @@ Screens of my private client work (Retail ERP, Clinic POS, NuxusEd) are on my [p
 </p>
 
 ## 🏙️ My contributions as a city
+
+<p align="center">
+  <img width="100%" alt="Contribution city: my last 7 days of commits as houses, mansions and towers" src="https://raw.githubusercontent.com/hussamishtiaq/hussamishtiaq/output/contribution-city.svg" />
+</p>
 
 <p align="center">
   <img width="100%" alt="3D contribution graph: each day of the last year is a building, taller on busier days" src="https://raw.githubusercontent.com/hussamishtiaq/hussamishtiaq/output/3d/profile-night-rainbow.svg" />
@@ -82,4 +90,4 @@ Screens of my private client work (Retail ERP, Clinic POS, NuxusEd) are on my [p
 
 Available for new projects. Reach me through my [portfolio](https://hussam-ishtiaq-qureshi.vercel.app), [LinkedIn](https://www.linkedin.com/in/hussam-ishtiaq-qureshi) or [email](mailto:hussamishtiaq0@gmail.com).
 
-<img width="100%" alt="Wave footer" src="https://capsule-render.vercel.app/api?type=waving&color=0:00c2ff,100:4a2bff&height=100&section=footer" />
+<img width="100%" alt="Wave footer" src="https://capsule-render.vercel.app/api?type=waving&color=0:ff2fd6,50:7b2bff,100:00e5ff&height=100&section=footer" />

@@ -75,6 +75,24 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: go run github.com/pinkpixel-dev/skyline@v1.0.0 -theme neon -svg dist/skyline.svg "${{ github.repository_owner }}"
 
+      # Houses, mansions and towers for the last 7 days (mna11/contribution-city, MIT), pinned to a reviewed commit.
+      # Its 5 MB font is cut down to basic Latin, so the picture stays small enough for GitHub to show.
+      - name: Contribution city
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_USERNAME: ${{ github.repository_owner }}
+          CITY_OUTPUT_PATH: ${{ github.workspace }}/dist/contribution-city.svg
+        run: |
+          git clone -q https://github.com/mna11/contribution-city.git "$RUNNER_TEMP/city"
+          cd "$RUNNER_TEMP/city"
+          git checkout -q 736d486f2eecc1f66f1810639f254460b351a916
+          pip install -q fonttools
+          pyftsubset assets/font/Galmuri11.ttf --unicodes="U+0020-007E" --output-file=assets/font/small.ttf
+          mv assets/font/small.ttf assets/font/Galmuri11.ttf
+          node generate-city.js
+          ls -la "$CITY_OUTPUT_PATH"
+
       - name: List images
         run: find dist -type f | sort
 

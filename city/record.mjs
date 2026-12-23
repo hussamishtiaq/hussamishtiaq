@@ -13,6 +13,7 @@ const [url, out] = process.argv.slice(2);
 const FRAMES = Number(process.env.FRAMES || 36);
 const W = Number(process.env.W || 960), H = Number(process.env.H || 540);
 const MODES = ['night', 'day'];
+mkdirSync(out, { recursive: true });
 
 const browser = await puppeteer.launch({
   executablePath: process.env.CHROME || '/usr/bin/google-chrome',

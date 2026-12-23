@@ -54,14 +54,51 @@ Screens of my private client work (Retail ERP, Clinic POS, NuxusEd) are on my [p
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/hussamishtiaq/hussamishtiaq/output/city-night.gif" />
       <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/hussamishtiaq/hussamishtiaq/output/city-day.gif" />
-      <img width="100%" alt="Commit City: my GitHub contribution calendar as a 3D city, one building per day, with skyscrapers on my busiest days" src="https://raw.githubusercontent.com/hussamishtiaq/hussamishtiaq/output/city-night.gif" />
+      <img width="100%" alt="Commit City: my last 12 months of GitHub contributions as a 3D city, one building per day, with skyscrapers on my busiest days" src="https://raw.githubusercontent.com/hussamishtiaq/hussamishtiaq/output/city-night.gif" />
     </picture>
   </a>
 </p>
 
 <p align="center">
-  <a href="https://hussamishtiaq.github.io/hussamishtiaq/city/"><b>🕹️ Explore the interactive 3D city</b></a>: orbit, zoom, fly through the streets, switch day and night, hover any building to see that day's contributions.
+  <a href="https://hussamishtiaq.github.io/hussamishtiaq/city/"><b>🕹️ Explore the interactive 3D city</b></a>: pick a year, orbit, zoom, fly through the streets, switch day and night, hover any building to see that day's contributions.
 </p>
+
+<h3 align="center">Year by year</h3>
+
+<table align="center">
+  <tr>
+    <td align="center" width="33%">
+      <a href="https://hussamishtiaq.github.io/hussamishtiaq/city/?year=2026">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/hussamishtiaq/hussamishtiaq/output/city-2026-night.png" />
+          <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/hussamishtiaq/hussamishtiaq/output/city-2026-day.png" />
+          <img width="100%" alt="My 2026 contributions as a 3D city" src="https://raw.githubusercontent.com/hussamishtiaq/hussamishtiaq/output/city-2026-night.png" />
+        </picture>
+      </a>
+      <br /><b><a href="https://hussamishtiaq.github.io/hussamishtiaq/city/?year=2026">2026</a></b>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://hussamishtiaq.github.io/hussamishtiaq/city/?year=2025">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/hussamishtiaq/hussamishtiaq/output/city-2025-night.png" />
+          <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/hussamishtiaq/hussamishtiaq/output/city-2025-day.png" />
+          <img width="100%" alt="My 2025 contributions as a 3D city" src="https://raw.githubusercontent.com/hussamishtiaq/hussamishtiaq/output/city-2025-night.png" />
+        </picture>
+      </a>
+      <br /><b><a href="https://hussamishtiaq.github.io/hussamishtiaq/city/?year=2025">2025</a></b>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://hussamishtiaq.github.io/hussamishtiaq/city/?year=2024">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/hussamishtiaq/hussamishtiaq/output/city-2024-night.png" />
+          <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/hussamishtiaq/hussamishtiaq/output/city-2024-day.png" />
+          <img width="100%" alt="My 2024 contributions as a 3D city" src="https://raw.githubusercontent.com/hussamishtiaq/hussamishtiaq/output/city-2024-night.png" />
+        </picture>
+      </a>
+      <br /><b><a href="https://hussamishtiaq.github.io/hussamishtiaq/city/?year=2024">2024</a></b>
+    </td>
+  </tr>
+</table>
 
 <details>
 <summary>More views of my contributions</summary>

@@ -1,7 +1,8 @@
 // Commit City: a GitHub contribution calendar as a 3D city. One building per day.
 // Data comes from ./data.json (written daily by .github/workflows/profile-assets.yml).
-// ?render        hides the UI and exposes window.renderAt(t) for the GIF recorder
+// ?render        hides the buttons and exposes window.renderAt(u, mode, key) for the recorder
 // ?mode=day      starts in daylight (night is the default)
+// ?year=2025     opens that year's city (default: the last 12 months)
 import * as THREE from 'three';
 import { OrbitControls } from './vendor/jsm/controls/OrbitControls.js';
 import { EffectComposer } from './vendor/jsm/postprocessing/EffectComposer.js';
@@ -15,16 +16,14 @@ let night = params.get('mode') !== 'day';
 if (RENDER) document.body.classList.add('render');
 
 // ---------- data ----------
-const data = await (await fetch('./data.json', { cache: 'no-store' })).json();
-const days = data.weeks.flatMap((w, wi) => w.contributionDays.map((d) => ({ ...d, week: wi })));
-const counts = days.map((d) => d.contributionCount);
-const maxCount = Math.max(1, ...counts);
-const nonZero = counts.filter((c) => c > 0).sort((a, b) => a - b);
-const percentile = (c) => (nonZero.length ? nonZero.filter((x) => x <= c).length / nonZero.length : 0);
-const busiest = days.reduce((a, b) => (b.contributionCount > a.contributionCount ? b : a), days[0]);
+const raw = await (await fetch('./data.json', { cache: 'no-store' })).json();
+const calendars = raw.calendars || [{ key: 'last', label: 'Last 12 months', ...raw }];
+const login = raw.login || 'hussamishtiaq';
+// one height scale for every year, so a quiet year really looks smaller than a busy one
+const globalMax = Math.max(1, ...calendars.flatMap((c) => c.weeks.flatMap((w) => w.contributionDays.map((d) => d.contributionCount))));
 const fmt = (iso) => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
-document.getElementById('stats').innerHTML =
-  `<b>${data.totalContributions.toLocaleString('en')}</b> contributions in the last year · busiest day ${fmt(busiest.date)} (<b>${busiest.contributionCount}</b>)`;
+const findCal = (key) => calendars.find((c) => c.key === String(key)) || calendars[0];
+let current = findCal(params.get('year') || 'last');
 
 // small deterministic random from a string, so the city looks the same every time
 function rng(seedStr) {
@@ -48,7 +47,7 @@ const camera = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, 0.5, 90
 // ---------- layout: weeks run along x, weekdays along z ----------
 // the year is folded into two districts (first and second half) with a boulevard between them
 const LOT = 1.7, FOOT = 1.22, AVENUE = 1.9, STREET = 1.6, BOULEVARD = 3.4;
-const weeks = data.weeks.length, COLS = Math.ceil(weeks / 2);
+const COLS = 27; // a calendar has at most 54 weeks: two districts of 27
 const lotX = (c) => c * LOT + Math.floor(c / 4) * AVENUE;
 const lotZ = (d) => d * LOT + (d >= 4 ? STREET : 0);
 const bandD = lotZ(6) + LOT;
@@ -115,7 +114,11 @@ const grassMat = std(0x3f8f4a), treeMat = std(0x2f7d3b), trunkMat = std(0x6b4a2f
 const sidewalkMat = std(0xb9bcc4), asphaltMat = std(0x2b2e36, { roughness: 0.95 });
 const sandMat = std(0xd9c79a), markMat = std(0xf2f2f2);
 const beaconMats = [];
-const neon = (color) => { const m = new THREE.MeshStandardMaterial({ color: 0x111111, emissive: color, emissiveIntensity: 2.2 }); beaconMats.push(m); return m; };
+let buildNeonMats = [];
+const neon = (color, perBuild = false) => {
+  const m = new THREE.MeshStandardMaterial({ color: 0x111111, emissive: color, emissiveIntensity: 2.2 });
+  (perBuild ? buildNeonMats : beaconMats).push(m); return m;
+};
 
 const HOUSE = [0xe8b59a, 0xd98f7e, 0xf1d6a8, 0xc9d7e8, 0xe6e1d3, 0xb7c9a8];
 const MID = [0xc7c2b8, 0xa9a39a, 0xb35d45, 0x8d8f96, 0xd8cdb9];
@@ -149,7 +152,8 @@ const pickables = [];
 }
 
 // ---------- one building per day ----------
-const blinkers = [];
+let blinkers = [];
+const blocks = new THREE.Group(); city.add(blocks);
 function tree(x, z, s, parent) {
   const t = new THREE.Mesh(new THREE.CylinderGeometry(0.05 * s, 0.07 * s, 0.35 * s, 6), trunkMat); t.position.set(x, 0.45 + 0.17 * s, z);
   const c = new THREE.Mesh(new THREE.ConeGeometry(0.28 * s, 0.75 * s, 7), treeMat); c.position.set(x, 0.45 + 0.6 * s, z);
@@ -159,10 +163,19 @@ function addPart(group, geo, mats, x, y, z) {
   const m = new THREE.Mesh(geo, mats); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; group.add(m); return m;
 }
 
+function buildCity(cal) {
+  for (const o of [...blocks.children]) { blocks.remove(o); o.traverse((m) => m.geometry && m.geometry.dispose()); }
+  for (const m of buildNeonMats) m.dispose();
+  buildNeonMats = []; blinkers = []; pickables.length = 0;
+  const days = cal.weeks.flatMap((w, wi) => w.contributionDays.map((d) => ({ ...d, week: wi })));
+  const nonZero = days.map((d) => d.contributionCount).filter((c) => c > 0).sort((a, b) => a - b);
+  const percentile = (c) => (nonZero.length ? nonZero.filter((x) => x <= c).length / nonZero.length : 0);
+  const busiest = days.reduce((a, b) => (b.contributionCount > a.contributionCount ? b : a), days[0]);
+
 for (const day of days) {
   const r = rng(day.date);
   const [x, z] = posOf(day.week, day.weekday);
-  const g = new THREE.Group(); city.add(g);
+  const g = new THREE.Group(); blocks.add(g);
   const lot = new THREE.Mesh(new THREE.BoxGeometry(LOT - 0.12, 0.1, LOT - 0.12), sidewalkMat);
   lot.position.set(x, 0.33, z); lot.receiveShadow = true; g.add(lot);
   const c = day.contributionCount;
@@ -185,7 +198,7 @@ for (const day of days) {
     }
   } else {
     const p = percentile(c);
-    const H = 2.2 + 15.5 * Math.pow(Math.log1p(c) / Math.log1p(maxCount), 0.9);
+    const H = 2.2 + 15.5 * Math.pow(Math.log1p(c) / Math.log1p(globalMax), 0.9);
     if (p < 0.45) { // mid-rise
       const h = H * 0.75, f = FOOT * 0.9;
       const s = sideMat(MID[Math.floor(r() * MID.length)], facades[0]);
@@ -203,7 +216,7 @@ for (const day of days) {
       const s = sideMat(crown ? 0xd9b45a : 0xc9d2e3, facades[2], { metal: crown ? 0.7 : 0.45, rough: 0.25 });
       const steps = [[1, 0.5], [0.78, 0.3], [0.56, 0.2]];
       let y = base;
-      const ring = neon(crown ? 0xffd34d : r() < 0.5 ? 0xff2fd6 : 0x00e5ff);
+      const ring = neon(crown ? 0xffd34d : r() < 0.5 ? 0xff2fd6 : 0x00e5ff, true);
       for (const [k, share] of steps) {
         const h = H * share;
         const m = addPart(g, box(FOOT * k, h, FOOT * k), [s, s, roofMat, roofMat, s, s], x, y + h / 2, z);
@@ -212,7 +225,7 @@ for (const day of days) {
       }
       const spire = new THREE.Mesh(new THREE.ConeGeometry(0.2, 2.2, 8), std(crown ? 0xf3d27a : 0xdfe6f1, { metalness: 0.8, roughness: 0.2 }));
       spire.position.set(x, y + 1.1, z); spire.castShadow = true; g.add(spire);
-      const b = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), neon(crown ? 0xffd34d : 0xff2a2a)); b.position.set(x, y + 2.3, z); g.add(b);
+      const b = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), neon(crown ? 0xffd34d : 0xff2a2a, true)); b.position.set(x, y + 2.3, z); g.add(b);
       blinkers.push({ mesh: b, phase: r() * Math.PI * 2 });
       if (crown) { // light beam on the busiest day
         const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.22, 60, 16, 1, true),
@@ -223,6 +236,8 @@ for (const day of days) {
     }
   }
   g.userData.top = top;
+}
+  return { busiest };
 }
 
 // neon street lamps along the waterfront
@@ -269,7 +284,8 @@ const skyDome = new THREE.Mesh(new THREE.SphereGeometry(700, 32, 16), new THREE.
 scene.add(skyDome);
 const starGeo = new THREE.BufferGeometry();
 { const p = []; const r = rng('stars'); for (let i = 0; i < 1600; i++) { const th = r() * Math.PI * 2, ph = (0.08 + r() * 0.42) * Math.PI, R = 600; p.push(R * Math.cos(th) * Math.cos(ph), 20 + R * Math.sin(ph), R * Math.sin(th) * Math.cos(ph)); } starGeo.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); }
-const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 1.3, sizeAttenuation: false, fog: false })); scene.add(stars);
+const starMat = new THREE.PointsMaterial({ color: 0xffffff, size: 1.3, sizeAttenuation: false, fog: false });
+const stars = new THREE.Points(starGeo, starMat); scene.add(stars);
 
 const hemi = new THREE.HemisphereLight(0xffffff, 0x223344, 1); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xffffff, 2.2);
@@ -293,19 +309,43 @@ function applyMode() {
   hemi.color.set(night ? 0x9d8cff : 0xffffff); hemi.groundColor.set(night ? 0x2a1040 : 0x445566); hemi.intensity = night ? 1.0 : 1.1;
   sun.color.set(night ? 0xa9c1ff : 0xfff1dc); sun.intensity = night ? 0.9 : 2.4;
   for (const m of windowMats) m.emissiveIntensity = night ? 1.15 : 0.0;
-  for (const m of beaconMats) m.emissiveIntensity = night ? 2.4 : 0.9;
+  for (const m of [...beaconMats, ...buildNeonMats]) m.emissiveIntensity = night ? 2.4 : 0.9;
   water.material.color.set(night ? 0x1b2f6b : 0x1f6fa3);
   bloom.strength = night ? 0.7 : 0.12;
   renderer.toneMappingExposure = night ? 1.2 : 1.0;
   document.getElementById('mode').textContent = night ? '☀️ Day' : '🌙 Night';
+  document.body.classList.toggle('day', !night);
 }
-applyMode();
+
+// ---------- year label and year list (like the year list beside GitHub's contribution graph) ----------
+const yearsEl = document.getElementById('years');
+for (const c of calendars) {
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = c.label; b.dataset.key = c.key;
+  b.onclick = () => showCalendar(c.key, true); yearsEl.appendChild(b);
+}
+function showCalendar(key, push = false) {
+  current = findCal(key);
+  const { busiest } = buildCity(current);
+  applyMode();
+  document.getElementById('year').textContent = current.key === 'last' ? 'Last 12 months' : current.label;
+  document.getElementById('stats').innerHTML =
+    `<b>${current.totalContributions.toLocaleString('en')}</b> contributions · @${login}` +
+    (busiest && busiest.contributionCount ? `<span class="busy"> · busiest day ${fmt(busiest.date)} (<b>${busiest.contributionCount}</b>)</span>` : '');
+  for (const b of yearsEl.children) b.classList.toggle('on', b.dataset.key === current.key);
+  if (push && !RENDER) { const u = new URL(location); u.searchParams.set('year', current.key); history.replaceState(null, '', u); }
+}
+showCalendar(current.key);
 
 // ---------- camera and controls ----------
-const R0 = Math.max(cityW, 40) * 1.15;
-camera.position.set(-R0 * 0.5, R0 * 0.5, R0 * 0.75);
+// one fixed view of the skyline; the page lets you orbit by hand, the profile image never moves
+const VIEW_A = -0.9, VIEW_R = Math.max(cityW, 40) * 1.14;
+function homeView() {
+  camera.position.set(Math.cos(VIEW_A) * VIEW_R, VIEW_R * 0.27, Math.sin(VIEW_A) * VIEW_R);
+  camera.lookAt(0, 6, 0);
+}
+homeView();
 const controls = new OrbitControls(camera, renderer.domElement);
-controls.target.set(0, 4, 0); controls.enableDamping = true; controls.autoRotate = !RENDER; controls.autoRotateSpeed = 0.6;
+controls.target.set(0, 6, 0); controls.enableDamping = true; controls.autoRotate = false; controls.autoRotateSpeed = 0.6;
 controls.maxPolarAngle = Math.PI * 0.47; controls.minDistance = 8; controls.maxDistance = 260;
 controls.update();
 
@@ -321,14 +361,14 @@ const flyBtn = document.getElementById('fly');
 flyBtn.onclick = () => {
   flying = !flying; controls.enabled = !flying;
   flyBtn.textContent = flying ? '🛑 Stop flight' : '✈️ Fly';
-  if (!flying) { controls.target.set(0, 4, 0); controls.update(); }
+  if (!flying) { homeView(); controls.target.set(0, 6, 0); controls.update(); }
 };
 function flyStep(dt) {
   flyT = (flyT + dt * 0.022) % 1;
   const p = flyPath.getPointAt(flyT), ahead = flyPath.getPointAt((flyT + 0.02) % 1);
   camera.position.copy(p); camera.lookAt(ahead.x, ahead.y - 2.5, ahead.z);
 }
-document.getElementById('spin').onclick = (e) => { controls.autoRotate = !controls.autoRotate; e.target.textContent = controls.autoRotate ? '⏸ Stop orbit' : '▶ Orbit'; };
+document.getElementById('spin').onclick = (e) => { controls.autoRotate = !controls.autoRotate; e.target.textContent = controls.autoRotate ? '⏸ Stop' : '▶ Orbit'; };
 
 // hover a building to see its day
 const tip = document.getElementById('tip'), ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
@@ -348,37 +388,38 @@ addEventListener('resize', () => {
 });
 
 // ---------- animation ----------
-function step(time) {
+// u = time in loops: lights repeat every 1/3 loop, the beam once a loop
+function step(u, boatTime = u * 4) {
   for (const b of blinkers) {
-    if (b.beam) b.mesh.material.opacity = night ? 0.07 + 0.04 * Math.sin(time * 2) : 0.0;
-    else b.mesh.material.emissiveIntensity = (night ? 2.6 : 1) * (0.25 + 0.75 * (Math.sin(time * 3 + b.phase) > 0.2 ? 1 : 0));
+    if (b.beam) b.mesh.material.opacity = night ? 0.07 + 0.04 * Math.sin(u * Math.PI * 2) : 0.0;
+    else b.mesh.material.emissiveIntensity = (night ? 2.6 : 1) * (0.25 + 0.75 * (Math.sin(u * Math.PI * 6 + b.phase) > 0.2 ? 1 : 0));
   }
+  starMat.size = 1.15 + 0.3 * Math.sin(u * Math.PI * 2);
   for (const b of boats) {
-    const a = b.phase + time * b.speed;
+    const a = b.phase + boatTime * b.speed;
     b.g.position.set(Math.cos(a) * b.rx, -0.45, Math.sin(a) * b.rz);
     b.g.rotation.y = -a - Math.PI / 2;
   }
 }
 
 if (RENDER) {
-  // deterministic frames for the GIF recorder: t goes 0..1 for one full orbit
-  window.renderAt = (t, mode = 'night') => {
+  // deterministic frames for the recorder: u goes 0..1 for one loop, the camera stays put
+  window.renderAt = (u, mode = 'night', key = current.key) => {
+    if (key !== current.key) showCalendar(key);
     if ((mode === 'night') !== night) { night = mode === 'night'; applyMode(); }
-    const a = -0.9 + t * Math.PI * 2;
-    const R = Math.max(cityW, 40) * 1.14;
-    camera.position.set(Math.cos(a) * R, R * 0.27, Math.sin(a) * R);
-    camera.lookAt(0, 6, 0);
-    step(t * 12);
+    homeView();
+    step(u, 0);
     composer.render();
     return true;
   };
+  window.calendarKeys = calendars.map((c) => c.key);
   window.cityReady = true;
 } else {
   const clock = new THREE.Clock();
   let last = 0;
   renderer.setAnimationLoop(() => {
     const t = clock.getElapsedTime(), dt = Math.min(0.1, t - last); last = t;
-    step(t);
+    step(t / 4, t);
     if (flying) flyStep(dt); else controls.update();
     composer.render();
   });

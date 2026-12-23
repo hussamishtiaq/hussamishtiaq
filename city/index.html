@@ -8,16 +8,24 @@
   <style>
     html, body { margin: 0; height: 100%; overflow: hidden; background: #05010f; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
     canvas { display: block; }
-    .hud { position: fixed; left: 18px; top: 16px; color: #fff; pointer-events: none; text-shadow: 0 2px 12px rgba(0,0,0,.6); }
-    .hud h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: .5px; }
-    .hud p { margin: 4px 0 0; font-size: 14px; opacity: .85; }
+    .hud { position: fixed; left: 20px; top: 14px; color: #fff; pointer-events: none; text-shadow: 0 2px 12px rgba(0,0,0,.6); }
+    .hud .tag { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #7ff6ff; text-shadow: 0 0 10px rgba(0,229,255,.8); }
+    .hud h1 { margin: 0; font-size: 46px; line-height: 1.05; font-weight: 900; letter-spacing: 2px; color: #fff;
+      text-shadow: 0 0 6px #ff2fd6, 0 0 18px #ff2fd6, 0 0 36px rgba(123,43,255,.9); }
+    .hud p { margin: 4px 0 0; font-size: 14px; opacity: .92; }
     .hud b { color: #7ff6ff; }
+    body.day .hud { background: rgba(12,6,34,.62); padding: 8px 16px 10px; border-radius: 14px; left: 12px; top: 8px; backdrop-filter: blur(4px); }
+    #years { position: fixed; right: 16px; top: 64px; display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
+    #years button { font: 600 13px system-ui, sans-serif; color: #fff; background: rgba(20,10,45,.6); border: 1px solid transparent; border-radius: 8px; padding: 7px 14px; cursor: pointer; text-align: left; backdrop-filter: blur(6px); }
+    #years button:hover { border-color: rgba(0,229,255,.6); }
+    #years button.on { background: linear-gradient(90deg, #ff2fd6, #7b2bff); border-color: transparent; }
     .bar { position: fixed; right: 16px; top: 16px; display: flex; gap: 8px; }
     .bar button, .bar a { font: 600 13px system-ui, sans-serif; color: #fff; background: rgba(20,10,45,.72); border: 1px solid rgba(255,47,214,.55); border-radius: 999px; padding: 8px 14px; cursor: pointer; text-decoration: none; backdrop-filter: blur(6px); }
     .bar button:hover, .bar a:hover { border-color: #00e5ff; }
     #tip { position: fixed; pointer-events: none; padding: 8px 10px; border-radius: 8px; background: rgba(10,5,30,.88); color: #fff; font-size: 13px; border: 1px solid #00e5ff; display: none; white-space: nowrap; }
     .help { position: fixed; left: 18px; bottom: 14px; color: #fff; opacity: .6; font-size: 12px; pointer-events: none; }
-    body.render .hud, body.render .bar, body.render .help { display: none; }
+    body.render .bar, body.render .help, body.render #years, body.render .busy { display: none; }
+    body.render .hud h1 { font-size: 40px; }
   </style>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8F%99%3C/text%3E%3C/svg%3E" />
   <script type="importmap">
@@ -26,15 +34,17 @@
 </head>
 <body>
   <div class="hud">
-    <h1>@hussamishtiaq · Commit City</h1>
+    <p class="tag">Commit City</p>
+    <h1 id="year">…</h1>
     <p id="stats">Loading contributions…</p>
   </div>
   <div class="bar">
     <button id="mode" type="button">☀️ Day</button>
     <button id="fly" type="button">✈️ Fly</button>
-    <button id="spin" type="button">⏸ Stop orbit</button>
+    <button id="spin" type="button">▶ Orbit</button>
     <a href="https://github.com/hussamishtiaq">GitHub profile</a>
   </div>
+  <nav id="years" aria-label="Year"></nav>
   <div id="tip"></div>
   <div class="help">Drag to orbit · scroll to zoom · right-drag to pan · hover a building for that day</div>
   <script type="module" src="./city.js"></script>

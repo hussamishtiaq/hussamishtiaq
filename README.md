@@ -50,8 +50,21 @@ Screens of my private client work (Retail ERP, Clinic POS, NuxusEd) are on my [p
 ## 🏙️ My contributions as a city
 
 <p align="center">
-  <img width="100%" alt="Contribution city: my last 7 days of commits as houses, mansions and towers" src="https://raw.githubusercontent.com/hussamishtiaq/hussamishtiaq/output/contribution-city.svg" />
+  <a href="https://hussamishtiaq.github.io/hussamishtiaq/city/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/hussamishtiaq/hussamishtiaq/output/city-night.gif" />
+      <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/hussamishtiaq/hussamishtiaq/output/city-day.gif" />
+      <img width="100%" alt="Commit City: my GitHub contribution calendar as a 3D city, one building per day, with skyscrapers on my busiest days" src="https://raw.githubusercontent.com/hussamishtiaq/hussamishtiaq/output/city-night.gif" />
+    </picture>
+  </a>
 </p>
+
+<p align="center">
+  <a href="https://hussamishtiaq.github.io/hussamishtiaq/city/"><b>🕹️ Explore the interactive 3D city</b></a>: orbit, zoom, fly through the streets, switch day and night, hover any building to see that day's contributions.
+</p>
+
+<details>
+<summary>More views of my contributions</summary>
 
 <p align="center">
   <img width="100%" alt="3D contribution graph: each day of the last year is a building, taller on busier days" src="https://raw.githubusercontent.com/hussamishtiaq/hussamishtiaq/output/3d/profile-night-rainbow.svg" />
@@ -60,6 +73,8 @@ Screens of my private client work (Retail ERP, Clinic POS, NuxusEd) are on my [p
 <p align="center">
   <img width="100%" alt="Neon city skyline drawn from my GitHub contributions" src="https://raw.githubusercontent.com/hussamishtiaq/hussamishtiaq/output/skyline.svg" />
 </p>
+
+</details>
 
 ## 📈 Streak
 

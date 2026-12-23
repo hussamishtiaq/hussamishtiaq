@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [".github/workflows/profile-assets.yml"]
+    paths: [".github/workflows/profile-assets.yml", "city/**"]
 
 permissions:
   contents: write
@@ -75,23 +75,35 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: go run github.com/pinkpixel-dev/skyline@v1.0.0 -theme neon -svg dist/skyline.svg "${{ github.repository_owner }}"
 
-      # Houses, mansions and towers for the last 7 days (mna11/contribution-city, MIT), pinned to a reviewed commit.
-      # Its 5 MB font is cut down to basic Latin, so the picture stays small enough for GitHub to show.
-      - name: Contribution city
+      # The 3D city in city/ (three.js) is rendered in headless Chrome: a night and a day orbit as GIFs,
+      # plus the interactive page for GitHub Pages. One building per day of the last year.
+      - name: 3D commit city
         continue-on-error: true
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITHUB_USERNAME: ${{ github.repository_owner }}
-          CITY_OUTPUT_PATH: ${{ github.workspace }}/dist/contribution-city.svg
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          LOGIN: ${{ github.repository_owner }}
         run: |
-          git clone -q https://github.com/mna11/contribution-city.git "$RUNNER_TEMP/city"
-          cd "$RUNNER_TEMP/city"
-          git checkout -q 736d486f2eecc1f66f1810639f254460b351a916
-          pip install -q fonttools
-          pyftsubset assets/font/Galmuri11.ttf --unicodes="U+0020-007E" --output-file=assets/font/small.ttf
-          mv assets/font/small.ttf assets/font/Galmuri11.ttf
-          node generate-city.js
-          ls -la "$CITY_OUTPUT_PATH"
+          set -e
+          # the contribution calendar for the last year, one building per day
+          gh api graphql -F login="$LOGIN" -f query='query($login:String!){user(login:$login){contributionsCollection{contributionCalendar{totalContributions weeks{contributionDays{date contributionCount weekday}}}}}}' \
+            --jq '.data.user.contributionsCollection.contributionCalendar' > city/data.json
+          command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null; }
+          mkdir -p "$RUNNER_TEMP/pptr" && (cd "$RUNNER_TEMP/pptr" && npm i --silent --no-audit --no-fund puppeteer-core@24 >/dev/null)
+          (cd city && python3 -m http.server 8765 --bind 127.0.0.1 >/dev/null 2>&1 &)
+          sleep 2
+          PPTR_DIR="$RUNNER_TEMP/pptr" CHROME="$(command -v google-chrome)" FRAMES=60 W=720 H=405 \
+            node city/record.mjs "http://127.0.0.1:8765/index.html?render" "$RUNNER_TEMP/rec"
+          for m in night day; do
+            ffmpeg -loglevel error -y -framerate 12 -i "$RUNNER_TEMP/rec/frames/$m/%03d.png" \
+              -vf "split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle" \
+              -loop 0 "dist/city-$m.gif"
+            cp "$RUNNER_TEMP/rec/city-$m.png" "dist/city-$m.png"
+          done
+          # the interactive page, served by GitHub Pages from the output branch
+          rm -rf dist/city dist/contribution-city.svg && mkdir -p dist/city
+          cp -r city/index.html city/city.js city/data.json city/vendor dist/city/
+          touch dist/.nojekyll
+          ls -la dist/city-*.gif dist/city-*.png
 
       - name: List images
         run: find dist -type f | sort

@@ -1,0 +1,105 @@
+name: Profile images
+
+on:
+  schedule:
+    - cron: "15 0 * * *" # every day, 00:15 UTC
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/profile-assets.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: profile-images
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+
+      # Start from yesterday's images, so a generator that fails today keeps its old picture
+      - name: Restore previous images
+        run: |
+          mkdir -p dist
+          if git fetch --depth 1 origin output 2>/dev/null; then git archive FETCH_HEAD | tar -x -C dist; fi
+
+      - name: 3D contribution buildings
+        continue-on-error: true
+        uses: yoshi389111/github-profile-3d-contrib@v0.9.3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          USERNAME: ${{ github.repository_owner }}
+      - name: Collect 3D images
+        run: if [ -d profile-3d-contrib ]; then mkdir -p dist/3d && cp profile-3d-contrib/*.svg dist/3d/; fi
+
+      - name: Snake
+        continue-on-error: true
+        uses: Platane/snk/svg-only@v3
+        with:
+          github_user_name: ${{ github.repository_owner }}
+          outputs: |
+            dist/snake.svg
+            dist/snake-dark.svg?palette=github-dark
+
+      - name: Pac-Man
+        continue-on-error: true
+        uses: abozanona/pacman-contribution-graph@v5.3.2
+        with:
+          github_user_name: ${{ github.repository_owner }}
+          games: "pacman"
+
+      - name: Stats card (light)
+        continue-on-error: true
+        uses: stats-organization/github-readme-stats-action@v2
+        with:
+          card: stats
+          options: username=${{ github.repository_owner }}&show_icons=true&hide_border=true&hide_title=true&theme=default
+          path: dist/stats.svg
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Stats card (dark)
+        continue-on-error: true
+        uses: stats-organization/github-readme-stats-action@v2
+        with:
+          card: stats
+          options: username=${{ github.repository_owner }}&show_icons=true&hide_border=true&hide_title=true&theme=github_dark
+          path: dist/stats-dark.svg
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Streak (light)
+        continue-on-error: true
+        uses: DenverCoder1/github-readme-streak-stats@v1
+        with:
+          options: user=${{ github.repository_owner }}&theme=default&hide_border=true
+          path: dist/streak.svg
+      - name: Streak (dark)
+        continue-on-error: true
+        uses: DenverCoder1/github-readme-streak-stats@v1
+        with:
+          options: user=${{ github.repository_owner }}&theme=dark&hide_border=true
+          path: dist/streak-dark.svg
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version: stable
+      - name: City skyline
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: go run github.com/pinkpixel-dev/skyline@v1.0.0 -theme neon -svg dist/skyline.svg "${{ github.repository_owner }}"
+
+      - name: List images
+        run: find dist -type f | sort
+
+      - name: Publish to the output branch
+        uses: crazy-max/ghaction-github-pages@v4
+        with:
+          target_branch: output
+          build_dir: dist
+          commit_message: Update profile images
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

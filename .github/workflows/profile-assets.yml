@@ -53,23 +53,6 @@ jobs:
           github_user_name: ${{ github.repository_owner }}
           games: "pacman"
 
-      - name: Stats card (light)
-        continue-on-error: true
-        uses: stats-organization/github-readme-stats-action@v2
-        with:
-          card: stats
-          options: username=${{ github.repository_owner }}&show_icons=true&hide_border=true&hide_title=true&theme=default
-          path: dist/stats.svg
-          token: ${{ secrets.GITHUB_TOKEN }}
-      - name: Stats card (dark)
-        continue-on-error: true
-        uses: stats-organization/github-readme-stats-action@v2
-        with:
-          card: stats
-          options: username=${{ github.repository_owner }}&show_icons=true&hide_border=true&hide_title=true&theme=github_dark
-          path: dist/stats-dark.svg
-          token: ${{ secrets.GITHUB_TOKEN }}
-
       - name: Streak (light)
         continue-on-error: true
         uses: DenverCoder1/github-readme-streak-stats@v1

@@ -53,16 +53,12 @@ Screens of my private client work (Retail ERP, Clinic POS, NuxusEd) are on my [p
   <img width="100%" alt="Neon city skyline drawn from my GitHub contributions" src="https://raw.githubusercontent.com/hussamishtiaq/hussamishtiaq/output/skyline.svg" />
 </p>
 
-## 📈 GitHub stats
+## 📈 Streak
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/hussamishtiaq/hussamishtiaq/output/streak-dark.svg" />
     <img height="170" alt="Contribution streak: total contributions, current streak and longest streak" src="https://raw.githubusercontent.com/hussamishtiaq/hussamishtiaq/output/streak.svg" />
-  </picture>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/hussamishtiaq/hussamishtiaq/output/stats-dark.svg" />
-    <img height="170" alt="GitHub stats for public repositories: stars, commits, pull requests and issues" src="https://raw.githubusercontent.com/hussamishtiaq/hussamishtiaq/output/stats.svg" />
   </picture>
 </p>
 
